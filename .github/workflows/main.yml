@@ -1,0 +1,58 @@
+name: Java CI with Maven
+
+on:     
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:   
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      # Debug step to confirm the presence of pom.xm
+      - name: Check directory structure
+        run: |
+          echo "Current directory:"
+          pwd
+          echo "Listing files:"
+          ls -alh
+
+      # Debug: Check Java version
+      - name: Verify Java Version
+        run: java -version
+
+      # Debug: Check Maven version
+      - name: Verify Maven Version
+        run: mvn -v
+      - name: Build with Maven
+        run: mvn clean install
+      # Set up JDK 17
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      # Build with Maven
+      - name: Build with Maven (Verbose)
+        run: mvn -X clean install -f pom.xml  # This will enable full debug logging
+
+      # SonarQube scan
+      - name: SonarQube Scan
+
+          docker run --rm --network container:sonar \
+            -e SONAR_HOST_URL="http://172.17.0.2:9000" \
+            -e SONAR_TOKEN=$SONAR_TOKEN \
+            -e SONAR_WP_TIMEOUT="600" \
+            -v $(pwd):/usr/src \
+            sonarsource/sonar-scanner-cli
+
+
+
